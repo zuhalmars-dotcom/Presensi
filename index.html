@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GENERUS — Presensi Pengajian</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-primary: #16A34A;
+      --green-light: #22C55E;
+      --green-bg: #dcfce7;
+      --green-border: #bbf7d0;
+      --yellow-bg: #fef9c3;
+      --yellow-text: #ca8a04;
+      --blue-bg: #dbeafe;
+      --blue-text: #2563eb;
+      --red-bg: #fee2e2;
+      --red-text: #dc2626;
+      --bg-page: #F8FAFC;
+      --bg-card: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #1a1a1a;
+      --text-muted: #64748b;
+      --text-hint: #94a3b8;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── LAYOUT ─────────────────────────────────────── */
+    .app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      background: var(--bg-card);
+      border-right: 0.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .sidebar-logo {
+      padding: 20px 16px 16px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .logo-row { display: flex; align-items: center; gap: 10px; }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--green-primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .logo-text { font-size: 14px; font-weight: 600; color: var(--text-main); line-height: 1.2; }
+    .logo-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+
+    .sidebar-nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 2px;
+      transition: all 0.15s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .nav-item i { font-size: 18px; width: 20px; flex-shrink: 0; }
+    .nav-item:hover { background: #f1f5f9; color: var(--text-main); }
+    .nav-item.active { background: var(--green-bg); color: var(--green-primary); }
+
+    .sidebar-footer {
+      padding: 12px 16px 16px;
+      border-top: 0.5px solid var(--border);
+    }
+
+    .profile-mini { display: flex; align-items: center; gap: 10px; }
+    .profile-info { font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+    .profile-name { font-weight: 600; color: var(--text-main); font-size: 13px; }
+
+    /* ── MAIN ───────────────────────────────────────── */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-page);
+    }
+
+    .page { display: none; padding: 24px; max-width: 1100px; }
+    .page.active { display: block; }
+
+    /* ── AVATAR ─────────────────────────────────────── */
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--green-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* ── PAGE HEADER ─────────────────────────────────── */
+    .page-header { margin-bottom: 22px; }
+    .page-title { font-size: 20px; font-weight: 600; color: var(--text-main); }
+    .page-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── CARDS ──────────────────────────────────────── */
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      border: 0.5px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title-badge {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 400;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── DASHBOARD STATS ─────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      border: 0.5px solid var(--border);
+    }
+
+    .stat-card.primary { background: var(--green-primary); border-color: var(--green-primary); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-label i { font-size: 15px; }
+    .stat-card.primary .stat-label { color: #bbf7d0; }
+
+    .stat-value { font-size: 28px; font-weight: 600; color: var(--text-main); line-height: 1; }
+    .stat-card.primary .stat-value { color: #fff; }
+
+    .stat-badge {
+      font-size: 11px;
+      color: var(--green-primary);
+      background: var(--green-bg);
+      padding: 3px 8px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .stat-card.primary .stat-badge { background: rgba(255,255,255,.2); color: #fff; }
+
+    /* ── CHARTS ─────────────────────────────────────── */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .bar-chart {
+      height: 130px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      padding: 0 2px;
+    }
+
+    .bar {
+      flex: 1;
+      border-radius: 4px 4px 0 0;
+      background: var(--green-bg);
+      min-height: 4px;
+      transition: background 0.2s;
+    }
+
+    .bar.highlight { background: var(--green-primary); }
+    .bar:hover { background: var(--green-light); cursor: pointer; }
+
+    .chart-x-labels {
+      display: flex;
+      gap: 3px;
+      padding: 4px 2px 0;
+    }
+
+    .chart-x-label {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-hint);
+    }
+
+    /* ── DONUT ──────────────────────────────────────── */
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .legend { margin-top: 12px; width: 100%; }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 0.5px solid #f8fafc;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+
+    .legend-left { display: flex; align-items: center; color: var(--text-muted); }
+    .legend-right { font-weight: 600; color: var(--text-main); }
+
+    /* ── ACTIVITY ───────────────────────────────────── */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 0.5px solid #f8fafc;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .act-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .act-content { flex: 1; min-width: 0; }
+    .act-title { font-size: 13px; font-weight: 500; color: var(--text-main); }
+    .act-sub { font-size: 11px; color: var(--text-hint); margin-top: 1px; }
+    .act-time { font-size: 11px; color: var(--text-hint); flex-shrink: 0; }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    /* ── PRESENSI PAGE ──────────────────────────────── */
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .form-select {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-select:focus { border-color: var(--green-primary); }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .chip:hover { background: #f1f5f9; color: var(--text-main); }
+    .chip.active { background: var(--green-primary); color: #fff; border-color: var(--green-primary); }
+
+    .auto-save-bar {
+      background: var(--green-bg);
+      border: 0.5px solid var(--green-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--green-primary);
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .save-progress { font-size: 12px; margin-left: auto; }
+
+    .peserta-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .peserta-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: box-shadow 0.15s;
+    }
+
+    .peserta-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+    .peserta-info { flex: 1; min-width: 0; }
+    .peserta-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .peserta-meta { font-size: 12px; color: var(--text-hint); margin-top: 1px; }
+
+    .status-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .status-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      border: 0.5px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      min-height: 36px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .status-btn:hover { border-color: var(--green-primary); color: var(--green-primary); background: #f0fdf4; }
+    .status-btn.hadir { background: var(--green-bg); color: var(--green-primary); border-color: var(--green-primary); }
+    .status-btn.izin  { background: var(--yellow-bg); color: var(--yellow-text); border-color: #fde047; }
+    .status-btn.sakit { background: var(--blue-bg); color: var(--blue-text); border-color: #93c5fd; }
+    .status-btn.alfa  { background: var(--red-bg); color: var(--red-text); border-color: #fca5a5; }
+
+    /* ── PESERTA PAGE ───────────────────────────────── */
+    .search-input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 12px center;
+    }
+
+    .search-input:focus { border-color: var(--green-primary); }
+    .search-input::placeholder { color: var(--text-hint); }
+
+    .member-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      transition: box-shadow 0.15s;
+    }
+
+    .member-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+    .member-sub { font-size: 12px; color: var(--text-hint); margin-top: 1px; }
+
+    .member-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .btn-sm {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      border: 0.5px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Inter', sans-serif;
+      min-height: 34px;
+    }
+
+    .btn-sm:hover { background: #f1f5f9; color: var(--text-main); }
+    .btn-sm.danger:hover { background: var(--red-bg); color: var(--red-text); border-color: #fca5a5; }
+
+    /* ── REKAP PAGE ─────────────────────────────────── */
+    .rekap-tabs {
+      display: flex;
+      gap: 2px;
+      background: #f1f5f9;
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 16px;
+      width: fit-content;
+    }
+
+    .rtab {
+      padding: 7px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      border: none;
+      background: none;
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .rtab.active { background: var(--bg-card); color: var(--green-primary); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+    .rekap-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .rs-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 0.5px solid var(--border);
+      text-align: center;
+    }
+
+    .rs-val { font-size: 24px; font-weight: 600; }
+    .rs-val.h { color: var(--green-primary); }
+    .rs-val.i { color: var(--yellow-text); }
+    .rs-val.s { color: var(--blue-text); }
+    .rs-val.a { color: var(--red-text); }
+    .rs-lbl { font-size: 11px; color: var(--text-hint); margin-top: 3px; }
+    .rs-pct { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+
+    .prog-wrap { display: flex; flex-direction: column; gap: 2px; }
+
+    .prog-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .prog-label { font-size: 13px; color: var(--text-main); width: 88px; flex-shrink: 0; font-weight: 500; }
+
+    .prog-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .prog-bar {
+      height: 100%;
+      border-radius: 20px;
+      background: var(--green-primary);
+      transition: width 0.5s ease;
+    }
+
+    .prog-pct { font-size: 12px; color: var(--text-muted); width: 36px; text-align: right; }
+
+    /* ── SETTINGS PAGE ──────────────────────────────── */
+    .settings-section { margin-bottom: 22px; }
+
+    .settings-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-hint);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .settings-item {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .settings-item:hover { background: #f8fafc; }
+
+    .settings-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .settings-item-left i { font-size: 18px; color: var(--text-muted); }
+    .settings-item-right { color: #cbd5e1; font-size: 16px; }
+
+    .settings-item.danger .settings-item-left { color: var(--red-text); }
+    .settings-item.danger .settings-item-left i { color: var(--red-text); }
+
+    .settings-footer { text-align: center; font-size: 12px; color: var(--text-hint); margin-top: 20px; padding-bottom: 8px; }
+
+    /* ── FAB ────────────────────────────────────────── */
+    .fab {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 52px;
+      height: 52px;
+      background: var(--green-primary);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 24px;
+      box-shadow: 0 4px 20px rgba(22, 163, 74, .35);
+      z-index: 200;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .fab:hover { transform: scale(1.08); background: #15803d; }
+    .fab.open { transform: rotate(45deg); }
+
+    .fab-menu {
+      position: fixed;
+      bottom: 92px;
+      right: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s;
+      transform: translateY(10px);
+    }
+
+    .fab-menu.open {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateY(0);
+    }
+
+    .fab-action {
+      background: var(--bg-card);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 0.15s;
+      font-family: 'Inter', sans-serif;
+      box-shadow: 0 2px 12px rgba(0,0,0,.1);
+      min-height: 44px;
+    }
+
+    .fab-action:hover { background: #f1f5f9; }
+    .fab-action i { font-size: 16px; color: var(--green-primary); }
+
+    /* ── TOAST ──────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--text-main);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 300;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success { background: var(--green-primary); }
+
+    /* ── MOBILE BOTTOM NAV ──────────────────────────── */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-card);
+      border-top: 0.5px solid var(--border);
+      z-index: 100;
+      padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner { display: flex; }
+
+    .bottom-nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text-hint);
+      font-size: 10px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .bottom-nav-item i { font-size: 22px; }
+    .bottom-nav-item.active { color: var(--green-primary); }
+
+    /* ── RESPONSIVE ─────────────────────────────────── */
+    @media (max-width: 900px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .bottom-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .rekap-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .bottom-nav { display: block; }
+      .main { padding-bottom: 70px; }
+      .page { padding: 16px; }
+      .fab { bottom: 88px; right: 16px; }
+      .fab-menu { bottom: 152px; right: 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .status-btns { flex-wrap: wrap; }
+      .status-btn { padding: 7px 10px; font-size: 11px; }
+    }
+
+    @media (max-width: 480px) {
+      .controls-row { flex-direction: column; }
+      .form-select { max-width: 100% !important; }
+      .member-actions { flex-direction: column; }
+    }
+
+    /* ── EMPTY STATE ─────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-hint);
+    }
+
+    .empty-state i { font-size: 40px; margin-bottom: 10px; display: block; }
+    .empty-state p { font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-row">
+        <div class="logo-icon"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+        <div>
+          <div class="logo-text">GENERUS</div>
+          <div class="logo-sub">Presensi Pengajian</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Navigasi utama">
+      <button class="nav-item active" onclick="showPage('dashboard')" aria-current="page">
+        <i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('presensi')">
+        <i class="ti ti-clipboard-check" aria-hidden="true"></i> Presensi
+      </button>
+      <button class="nav-item" onclick="showPage('peserta')">
+        <i class="ti ti-users" aria-hidden="true"></i> Peserta
+      </button>
+      <button class="nav-item" onclick="showPage('rekap')">
+        <i class="ti ti-chart-bar" aria-hidden="true"></i> Rekap
+      </button>
+      <button class="nav-item" onclick="showPage('pengaturan')">
+        <i class="ti ti-settings" aria-hidden="true"></i> Pengaturan
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="profile-mini">
+        <div class="avatar">A</div>
+        <div class="profile-info">
+          <div class="profile-name">Admin</div>
+          Pengurus
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main-content">
+
+    <!-- ════════════════ DASHBOARD ════════════════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Assalamu'alaikum, Admin 👋</div>
+        <div class="page-sub" id="dash-date">Memuat tanggal...</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card primary">
+          <div class="stat-label"><i class="ti ti-users" aria-hidden="true"></i> Total Peserta</div>
+          <div class="stat-value">128</div>
+          <div class="stat-badge">+5 dari bulan lalu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><i class="ti ti-check" style="color:var(--green-primary)" aria-hidden="true"></i> Hadir Hari Ini</div>
+          <div class="stat-value" style="color:var(--green-primary)">96</div>
+          <div class="stat-badge">75% dari total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><i class="ti ti-hand-stop" style="color:var(--yellow-text)" aria-hidden="true"></i> Izin Hari Ini</div>
+          <div class="stat-value" style="color:var(--yellow-text)">14</div>
+          <div class="stat-badge" style="background:var(--yellow-bg);color:var(--yellow-text)">11% dari total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><i class="ti ti-x" style="color:var(--red-text)" aria-hidden="true"></i> Alfa Hari Ini</div>
+          <div class="stat-value" style="color:var(--red-text)">18</div>
+          <div class="stat-badge" style="background:var(--red-bg);color:var(--red-text)">14% dari total</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-title">
+            Grafik Kehadiran (Juni 2025)
+            <span class="card-title-badge">Bulan ini</span>
+          </div>
+          <div class="bar-chart" id="dash-chart" role="img" aria-label="Grafik kehadiran harian bulan Juni 2025"></div>
+          <div class="chart-x-labels" id="dash-chart-labels"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Ringkasan Kategori</div>
+          <div class="donut-wrap">
+            <svg width="130" height="130" viewBox="0 0 130 130" role="img" aria-label="Distribusi peserta per kategori">
+              <title>Distribusi kategori: Caberawit 25%, Pra Remaja 22%, Remaja 33%, Pra Nikah 20%</title>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#22C55E" stroke-width="20"
+                stroke-dasharray="75.4 226.2" stroke-dashoffset="0" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#86EFAC" stroke-width="20"
+                stroke-dasharray="66.5 226.2" stroke-dashoffset="-75.4" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#3B82F6" stroke-width="20"
+                stroke-dasharray="100.4 226.2" stroke-dashoffset="-141.9" transform="rotate(-90 65 65)"/>
+              <circle cx="65" cy="65" r="48" fill="none" stroke="#F59E0B" stroke-width="20"
+                stroke-dasharray="59 226.2" stroke-dashoffset="-242.3" transform="rotate(-90 65 65)"/>
+              <text x="65" y="60" text-anchor="middle" font-size="20" font-weight="600" fill="#1a1a1a" font-family="Inter,sans-serif">128</text>
+              <text x="65" y="76" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="Inter,sans-serif">Total</text>
+            </svg>
+          </div>
+          <div class="legend">
+            <div class="legend-item">
+              <span class="legend-left"><span class="legend-dot" style="background:#22C55E"></span>Caberawit</span>
+              <span class="legend-right">32 (25%)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-left"><span class="legend-dot" style="background:#86EFAC"></span>Pra Remaja</span>
+              <span class="legend-right">28 (22%)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-left"><span class="legend-dot" style="background:#3B82F6"></span>Remaja</span>
+              <span class="legend-right">42 (33%)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-left"><span class="legend-dot" style="background:#F59E0B"></span>Pra Nikah</span>
+              <span class="legend-right">26 (20%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="card">
+          <div class="card-title">Aktivitas Terakhir</div>
+          <div class="activity-item">
+            <div class="act-icon"><i class="ti ti-clipboard-check" aria-hidden="true"></i></div>
+            <div class="act-content">
+              <div class="act-title">Presensi Remaja · 21 Mei</div>
+              <div class="act-sub">96 peserta hadir</div>
+            </div>
+            <div class="act-time">10m lalu</div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon"><i class="ti ti-user-plus" aria-hidden="true"></i></div>
+            <div class="act-content">
+              <div class="act-title">Tambah peserta baru</div>
+              <div class="act-sub">Aisyah Putri · Pra Remaja</div>
+            </div>
+            <div class="act-time">1j lalu</div>
+          </div>
+          <div class="activity-item">
+            <div class="act-icon"><i class="ti ti-cloud-upload" aria-hidden="true"></i></div>
+            <div class="act-content">
+              <div class="act-title">Backup data berhasil</div>
+              <div class="act-sub">21 Mei 2025 · 08:30</div>
+            </div>
+            <div class="act-time">2j lalu</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Presensi Terbaru</div>
+          <div id="recent-presensi"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PRESENSI ════════════════ -->
+    <div class="page" id="page-presensi">
+      <div class="page-header">
+        <div class="page-title">Presensi</div>
+        <div class="page-sub">Input kehadiran peserta · auto save aktif</div>
+      </div>
+
+      <div class="controls-row">
+        <input type="date" class="form-select" id="tgl-input" aria-label="Pilih tanggal">
+        <select class="form-select" id="kat-select" style="max-width:180px" aria-label="Pilih kategori" onchange="onKatChange(this.value)">
+          <option value="semua">Semua Kategori</option>
+          <option value="Caberawit">Caberawit</option>
+          <option value="Pra Remaja">Pra Remaja</option>
+          <option value="Remaja" selected>Remaja</option>
+          <option value="Pra Nikah">Pra Nikah</option>
+        </select>
+      </div>
+
+      <div class="chips" id="presensi-chips">
+        <button class="chip" onclick="filterPresensi(this,'semua')">Semua</button>
+        <button class="chip" onclick="filterPresensi(this,'Caberawit')">Caberawit</button>
+        <button class="chip" onclick="filterPresensi(this,'Pra Remaja')">Pra Remaja</button>
+        <button class="chip active" onclick="filterPresensi(this,'Remaja')">Remaja</button>
+        <button class="chip" onclick="filterPresensi(this,'Pra Nikah')">Pra Nikah</button>
+      </div>
+
+      <div class="auto-save-bar" aria-live="polite">
+        <i class="ti ti-circle-check" aria-hidden="true"></i>
+        Auto save aktif
+        <span class="save-progress" id="save-progress">0/0 diisi</span>
+      </div>
+
+      <div class="peserta-list" id="presensi-list" aria-label="Daftar peserta"></div>
+    </div>
+
+    <!-- ════════════════ PESERTA ════════════════ -->
+    <div class="page" id="page-peserta">
+      <div class="page-header">
+        <div class="page-title">Data Peserta</div>
+        <div class="page-sub">Kelola daftar anggota pengajian</div>
+      </div>
+
+      <input
+        class="search-input"
+        type="search"
+        placeholder="Cari peserta..."
+        id="search-input"
+        oninput="searchPeserta(this.value)"
+        aria-label="Cari peserta"
+      >
+
+      <div class="chips">
+        <button class="chip active" onclick="filterPesertaKat(this,'semua')">Semua</button>
+        <button class="chip" onclick="filterPesertaKat(this,'Caberawit')">Caberawit</button>
+        <button class="chip" onclick="filterPesertaKat(this,'Pra Remaja')">Pra Remaja</button>
+        <button class="chip" onclick="filterPesertaKat(this,'Remaja')">Remaja</button>
+        <button class="chip" onclick="filterPesertaKat(this,'Pra Nikah')">Pra Nikah</button>
+      </div>
+
+      <div id="peserta-list-view" aria-label="Daftar peserta"></div>
+    </div>
+
+    <!-- ════════════════ REKAP ════════════════ -->
+    <div class="page" id="page-rekap">
+      <div class="page-header">
+        <div class="page-title">Rekap Kehadiran</div>
+        <div class="page-sub">Statistik dan laporan bulanan</div>
+      </div>
+
+      <div class="rekap-tabs" role="tablist">
+        <button class="rtab active" role="tab" aria-selected="true" onclick="switchRekapTab(this)">Per Peserta</button>
+        <button class="rtab" role="tab" aria-selected="false" onclick="switchRekapTab(this)">Per Kategori</button>
+        <button class="rtab" role="tab" aria-selected="false" onclick="switchRekapTab(this)">Per Bulan</button>
+      </div>
+
+      <div class="rekap-stats">
+        <div class="rs-card"><div class="rs-val h">2.520</div><div class="rs-lbl">Hadir</div><div class="rs-pct">75%</div></div>
+        <div class="rs-card"><div class="rs-val i">340</div><div class="rs-lbl">Izin</div><div class="rs-pct">10%</div></div>
+        <div class="rs-card"><div class="rs-val s">180</div><div class="rs-lbl">Sakit</div><div class="rs-pct">5%</div></div>
+        <div class="rs-card"><div class="rs-val a">320</div><div class="rs-lbl">Alfa</div><div class="rs-pct">10%</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Kehadiran per Kategori · Juni 2025</div>
+        <div class="prog-wrap">
+          <div class="prog-row">
+            <span class="prog-label">Remaja</span>
+            <div class="prog-bar-bg" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100" aria-label="Remaja 78%">
+              <div class="prog-bar" style="width:78%"></div>
+            </div>
+            <span class="prog-pct">78%</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Caberawit</span>
+            <div class="prog-bar-bg" role="progressbar" aria-valuenow="74" aria-valuemin="0" aria-valuemax="100" aria-label="Caberawit 74%">
+              <div class="prog-bar" style="width:74%"></div>
+            </div>
+            <span class="prog-pct">74%</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Pra Remaja</span>
+            <div class="prog-bar-bg" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Pra Remaja 72%">
+              <div class="prog-bar" style="width:72%"></div>
+            </div>
+            <span class="prog-pct">72%</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Pra Nikah</span>
+            <div class="prog-bar-bg" role="progressbar" aria-valuenow="76" aria-valuemin="0" aria-valuemax="100" aria-label="Pra Nikah 76%">
+              <div class="prog-bar" style="width:76%"></div>
+            </div>
+            <span class="prog-pct">76%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Grafik Kehadiran Bulanan</div>
+        <div class="bar-chart" id="rekap-chart" role="img" aria-label="Grafik kehadiran per bulan"></div>
+        <div class="chart-x-labels" id="rekap-chart-labels"></div>
+      </div>
+    </div>
+
+    <!-- ════════════════ PENGATURAN ════════════════ -->
+    <div class="page" id="page-pengaturan">
+      <div class="page-header">
+        <div class="page-title">Pengaturan</div>
+        <div class="page-sub">Kelola aplikasi dan data</div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Pengajian &amp; Kategori</div>
+        <div class="settings-item" role="button" tabindex="0" aria-label="Kelola Kategori">
+          <div class="settings-item-left"><i class="ti ti-tag" aria-hidden="true"></i> Kelola Kategori</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+        <div class="settings-item" role="button" tabindex="0" aria-label="Kelola Kelompok">
+          <div class="settings-item-left"><i class="ti ti-layout-grid" aria-hidden="true"></i> Kelola Kelompok</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Data &amp; Backup</div>
+        <div class="settings-item" role="button" tabindex="0" aria-label="Backup Data" onclick="showToast('Backup berhasil disimpan','success')">
+          <div class="settings-item-left"><i class="ti ti-cloud-upload" aria-hidden="true"></i> Backup Data</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+        <div class="settings-item" role="button" tabindex="0" aria-label="Restore Data">
+          <div class="settings-item-left"><i class="ti ti-cloud-download" aria-hidden="true"></i> Restore Data</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Lainnya</div>
+        <div class="settings-item" role="button" tabindex="0">
+          <div class="settings-item-left"><i class="ti ti-info-circle" aria-hidden="true"></i> Tentang Aplikasi</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+        <div class="settings-item" role="button" tabindex="0">
+          <div class="settings-item-left"><i class="ti ti-book" aria-hidden="true"></i> Panduan Penggunaan</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+        <div class="settings-item danger" role="button" tabindex="0" aria-label="Reset semua data - berbahaya">
+          <div class="settings-item-left"><i class="ti ti-trash" aria-hidden="true"></i> Reset Semua Data</div>
+          <i class="ti ti-chevron-right settings-item-right" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        Versi 1.0.0 · Dibuat dengan ❤️ untuk Generus
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Navigasi bawah">
+  <div class="bottom-nav-inner">
+    <button class="bottom-nav-item active" onclick="showPage('dashboard')" aria-label="Dashboard">
+      <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+      Dashboard
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('presensi')" aria-label="Presensi">
+      <i class="ti ti-clipboard-check" aria-hidden="true"></i>
+      Presensi
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('peserta')" aria-label="Peserta">
+      <i class="ti ti-users" aria-hidden="true"></i>
+      Peserta
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('rekap')" aria-label="Rekap">
+      <i class="ti ti-chart-bar" aria-hidden="true"></i>
+      Rekap
+    </button>
+    <button class="bottom-nav-item" onclick="showPage('pengaturan')" aria-label="Pengaturan">
+      <i class="ti ti-settings" aria-hidden="true"></i>
+      Pengaturan
+    </button>
+  </div>
+</nav>
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" onclick="toggleFab()" aria-label="Aksi cepat" aria-expanded="false">
+  <i class="ti ti-plus" aria-hidden="true"></i>
+</button>
+<div class="fab-menu" id="fab-menu" role="menu">
+  <button class="fab-action" role="menuitem" onclick="fabAction('Tambah Peserta')">
+    <i class="ti ti-user-plus" aria-hidden="true"></i> Tambah Peserta
+  </button>
+  <button class="fab-action" role="menuitem" onclick="fabAction('Tambah Pengajian')">
+    <i class="ti ti-calendar-plus" aria-hidden="true"></i> Tambah Pengajian
+  </button>
+  <button class="fab-action" role="menuitem" onclick="fabAction('Backup Data')">
+    <i class="ti ti-cloud-upload" aria-hidden="true"></i> Backup Data
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  /* ── DATA ─────────────────────────────────────────── */
+  const pesertaData = [
+    { id: 1,  name: 'Ahmad Zaky',      kat: 'Remaja',     kelompok: 'Kelompok A', no: '0812-3456-7890', status: null },
+    { id: 2,  name: 'Siti Aisyah',     kat: 'Pra Remaja', kelompok: 'Kelompok B', no: '0812-3456-7891', status: null },
+    { id: 3,  name: 'Muhammad Fadli',  kat: 'Remaja',     kelompok: 'Kelompok A', no: '0812-3456-7892', status: null },
+    { id: 4,  name: 'Nabila Putri',    kat: 'Caberawit',  kelompok: 'Kelompok C', no: '0812-3456-7893', status: null },
+    { id: 5,  name: 'Rafi Aditya',     kat: 'Remaja',     kelompok: 'Kelompok B', no: '0812-3456-7894', status: null },
+    { id: 6,  name: 'Fatimah Zahra',   kat: 'Pra Nikah',  kelompok: 'Kelompok A', no: '0812-3456-7895', status: null },
+    { id: 7,  name: 'Rizky Ramadan',   kat: 'Remaja',     kelompok: 'Kelompok A', no: '0812-3456-7896', status: null },
+    { id: 8,  name: 'Aliyah Noor',     kat: 'Caberawit',  kelompok: 'Kelompok B', no: '0812-3456-7897', status: null },
+    { id: 9,  name: 'Dimas Pratama',   kat: 'Pra Remaja', kelompok: 'Kelompok A', no: '0812-3456-7898', status: null },
+    { id: 10, name: 'Rahma Hidayat',   kat: 'Pra Nikah',  kelompok: 'Kelompok B', no: '0812-3456-7899', status: null },
+    { id: 11, name: 'Fauzan Al-Hafiz', kat: 'Remaja',     kelompok: 'Kelompok B', no: '0812-3456-7900', status: null },
+    { id: 12, name: 'Laila Nur',       kat: 'Caberawit',  kelompok: 'Kelompok A', no: '0812-3456-7901', status: null },
+  ];
+
+  const statusConfig = {
+    hadir: { label: 'Hadir', icon: 'ti-check', cls: 'hadir' },
+    izin:  { label: 'Izin',  icon: 'ti-info-circle', cls: 'izin' },
+    sakit: { label: 'Sakit', icon: 'ti-first-aid-kit', cls: 'sakit' },
+    alfa:  { label: 'Alfa',  icon: 'ti-x', cls: 'alfa' },
+  };
+
+  let currentPresensiKat = 'Remaja';
+  let currentPesertaKat  = 'semua';
+  let fabOpen = false;
+  let toastTimer;
+
+  /* ── NAVIGATION ───────────────────────────────────── */
+  const pageNames = ['dashboard', 'presensi', 'peserta', 'rekap', 'pengaturan'];
+
+  function showPage(name) {
+    pageNames.forEach(p => {
+      document.getElementById('page-' + p).classList.toggle('active', p === name);
+    });
+
+    document.querySelectorAll('.nav-item').forEach((btn, i) => {
+      btn.classList.toggle('active', pageNames[i] === name);
+      btn.setAttribute('aria-current', pageNames[i] === name ? 'page' : 'false');
+    });
+
+    document.querySelectorAll('.bottom-nav-item').forEach((btn, i) => {
+      btn.classList.toggle('active', pageNames[i] === name);
+    });
+
+    if (name === 'peserta') renderPesertaList();
+    if (name === 'rekap')   buildRekapChart();
+    closeFab();
+  }
+
+  /* ── DASHBOARD ────────────────────────────────────── */
+  function initDashboard() {
+    const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const months = ['Januari','Februari','Maret','April','Mei','Juni',
+                    'Juli','Agustus','September','Oktober','November','Desember'];
+    const now = new Date();
+    document.getElementById('dash-date').textContent =
+      days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
+    // Set date input default
+    const tglInput = document.getElementById('tgl-input');
+    tglInput.value = now.toISOString().slice(0, 10);
+
+    buildDashChart();
+    renderRecentPresensi();
+  }
+
+  function buildDashChart() {
+    const vals = [65,72,68,80,75,85,78,82,88,76,90,86,92,88,95,80,85,90,78,82,88,76,90,86,92,88,95,80,85,90,96];
+    const labels = ['1','','7','','14','','21','','28','','31'];
+    buildBarChart('dash-chart', 'dash-chart-labels', vals, labels);
+  }
+
+  function buildBarChart(chartId, labelsId, vals, labels) {
+    const chart  = document.getElementById(chartId);
+    const labEl  = document.getElementById(labelsId);
+    if (!chart || !labEl) return;
+    chart.innerHTML = '';
+    labEl.innerHTML = '';
+    const max = Math.max(...vals);
+    vals.forEach((v, i) => {
+      const b = document.createElement('div');
+      b.className = 'bar' + (i === vals.length - 1 ? ' highlight' : '');
+      b.style.height = Math.round(v / max * 100) + '%';
+      b.title = v + '%';
+      chart.appendChild(b);
+    });
+    labels.forEach(t => {
+      const s = document.createElement('span');
+      s.className = 'chart-x-label';
+      s.textContent = t;
+      labEl.appendChild(s);
+    });
+  }
+
+  function renderRecentPresensi() {
+    const recent = [
+      { name: 'Ahmad Zaky',     meta: 'Remaja · Kelompok A',     status: 'Hadir' },
+      { name: 'Siti Aisyah',    meta: 'Pra Remaja · Kelompok B', status: 'Izin'  },
+      { name: 'Muhammad Fadli', meta: 'Remaja · Kelompok A',     status: 'Hadir' },
+      { name: 'Nabila Putri',   meta: 'Caberawit · Kelompok C',  status: 'Alfa'  },
+    ];
+    const colors = { Hadir: 'var(--green-primary)', Izin: 'var(--yellow-text)', Sakit: 'var(--blue-text)', Alfa: 'var(--red-text)' };
+    const bgs    = { Hadir: 'var(--green-bg)',       Izin: 'var(--yellow-bg)',   Sakit: 'var(--blue-bg)',   Alfa: 'var(--red-bg)'   };
+    const el = document.getElementById('recent-presensi');
+    el.innerHTML = recent.map(r => `
+      <div class="activity-item">
+        <div class="avatar" style="width:32px;height:32px;font-size:12px">${r.name[0]}</div>
+        <div class="act-content">
+          <div class="act-title">${r.name}</div>
+          <div class="act-sub">${r.meta}</div>
+        </div>
+        <span class="status-pill" style="background:${bgs[r.status]};color:${colors[r.status]}">${r.status}</span>
+      </div>
+    `).join('');
+  }
+
+  /* ── PRESENSI ─────────────────────────────────────── */
+  function renderPresensiList() {
+    const filtered = pesertaData.filter(p =>
+      currentPresensiKat === 'semua' || p.kat === currentPresensiKat
+    );
+    const el = document.getElementById('presensi-list');
+    el.innerHTML = filtered.map(p => `
+      <div class="peserta-card" id="pcard-${p.id}">
+        <div class="avatar" style="width:40px;height:40px;font-size:15px">${p.name[0]}</div>
+        <div class="peserta-info">
+          <div class="peserta-name">${p.name}</div>
+          <div class="peserta-meta">${p.kat} · ${p.kelompok}</div>
+        </div>
+        <div class="status-btns" role="group" aria-label="Status kehadiran ${p.name}">
+          ${Object.entries(statusConfig).map(([key, cfg]) => `
+            <button
+              class="status-btn${p.status === key ? ' ' + cfg.cls : ''}"
+              onclick="setStatus(${p.id}, '${key}', this)"
+              aria-pressed="${p.status === key}"
+              aria-label="${cfg.label}"
+            >${cfg.label}</button>
+          `).join('')}
+        </div>
+      </div>
+    `).join('');
+    updateProgress(filtered);
+  }
+
+  function setStatus(id, status, btn) {
+    const p = pesertaData.find(x => x.id === id);
+    if (!p) return;
+    p.status = p.status === status ? null : status; // toggle off
+    const card = document.getElementById('pcard-' + id);
+    card.querySelectorAll('.status-btn').forEach(b => {
+      b.className = 'status-btn';
+      b.setAttribute('aria-pressed', 'false');
+    });
+    if (p.status) {
+      btn.classList.add(statusConfig[p.status].cls);
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    showToast('Tersimpan otomatis', 'success');
+    const filtered = pesertaData.filter(x => currentPresensiKat === 'semua' || x.kat === currentPresensiKat);
+    updateProgress(filtered);
+  }
+
+  function updateProgress(filtered) {
+    if (!filtered) filtered = pesertaData.filter(p => currentPresensiKat === 'semua' || p.kat === currentPresensiKat);
+    const filled = filtered.filter(p => p.status).length;
+    const el = document.getElementById('save-progress');
+    if (el) el.textContent = filled + '/' + filtered.length + ' diisi';
+  }
+
+  function filterPresensi(btn, kat) {
+    document.querySelectorAll('#presensi-chips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    currentPresensiKat = kat;
+    document.getElementById('kat-select').value = kat;
+    renderPresensiList();
+  }
+
+  function onKatChange(val) {
+    currentPresensiKat = val;
+    document.querySelectorAll('#presensi-chips .chip').forEach(c => {
+      const txt = c.textContent.trim();
+      c.classList.toggle('active', txt === val || (val === 'semua' && txt === 'Semua'));
+    });
+    renderPresensiList();
+  }
+
+  /* ── PESERTA ──────────────────────────────────────── */
+  function renderPesertaList(filter, query) {
+    if (filter === undefined) filter = currentPesertaKat;
+    if (query === undefined)  query  = (document.getElementById('search-input') || {}).value || '';
+    const q = query.toLowerCase();
+    const filtered = pesertaData.filter(p => {
+      const matchKat = filter === 'semua' || p.kat === filter;
+      const matchQ   = !q || p.name.toLowerCase().includes(q) || p.kat.toLowerCase().includes(q);
+      return matchKat && matchQ;
+    });
+    const el = document.getElementById('peserta-list-view');
+    if (!filtered.length) {
+      el.innerHTML = `<div class="empty-state"><i class="ti ti-users-off" aria-hidden="true"></i><p>Tidak ada peserta ditemukan</p></div>`;
+      return;
+    }
+    el.innerHTML = filtered.map(p => `
+      <div class="member-card">
+        <div class="avatar" style="width:40px;height:40px;font-size:15px">${p.name[0]}</div>
+        <div class="member-info">
+          <div class="member-name">${p.name}</div>
+          <div class="member-sub">${p.kat} · ${p.kelompok}</div>
+          <div class="member-sub">${p.no}</div>
+        </div>
+        <div class="member-actions">
+          <button class="btn-sm" aria-label="Edit ${p.name}"><i class="ti ti-edit" aria-hidden="true"></i> Edit</button>
+          <button class="btn-sm danger" aria-label="Hapus ${p.name}"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function searchPeserta(q) { renderPesertaList(currentPesertaKat, q); }
+
+  function filterPesertaKat(btn, kat) {
+    document.querySelectorAll('#page-peserta .chips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    currentPesertaKat = kat;
+    renderPesertaList(kat);
+  }
+
+  /* ── REKAP ────────────────────────────────────────── */
+  function buildRekapChart() {
+    const vals   = [70, 68, 72, 80, 75, 88, 82, 76, 90, 85, 88, 96];
+    const labels = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Ags','Sep','Okt','Nov','Des'];
+    buildBarChart('rekap-chart', 'rekap-chart-labels', vals, labels);
+  }
+
+  function switchRekapTab(btn) {
+    document.querySelectorAll('.rtab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+  }
+
+  /* ── FAB ──────────────────────────────────────────── */
+  function toggleFab() {
+    fabOpen = !fabOpen;
+    document.getElementById('fab-menu').classList.toggle('open', fabOpen);
+    document.getElementById('fab-btn').classList.toggle('open', fabOpen);
+    document.getElementById('fab-btn').setAttribute('aria-expanded', fabOpen);
+  }
+
+  function closeFab() {
+    fabOpen = false;
+    document.getElementById('fab-menu').classList.remove('open');
+    document.getElementById('fab-btn').classList.remove('open');
+    document.getElementById('fab-btn').setAttribute('aria-expanded', 'false');
+  }
+
+  function fabAction(action) {
+    closeFab();
+    showToast(action + ' — segera hadir!');
+  }
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('#fab-btn') && !e.target.closest('#fab-menu')) closeFab();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeFab();
+  });
+
+  /* ── TOAST ────────────────────────────────────────── */
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = (type === 'success' ? '✓ ' : 'ℹ ') + msg;
+    t.className = 'toast show' + (type ? ' ' + type : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  /* ── INIT ─────────────────────────────────────────── */
+  initDashboard();
+  renderPresensiList();
+</script>
+</body>
+</html>
